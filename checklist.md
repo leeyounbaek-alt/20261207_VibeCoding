@@ -3,6 +3,7 @@
 ## 파서
 - [x] `parser.js` 작성 (브라우저/노드 공용)
 - [x] 샘플 CSV로 `node`에서 검증 — ALL PASS (3806건, 멀티라인 병합, 시스템/구분선 제외, 첨부 태그, 30일 필터 81건)
+- [x] 이식 가능 유닛 테스트 추가 (`parser.unit.test.js`) — 합성 픽스처, 비공개 CSV 불필요, 30건 ALL PASS (attachmentTag 전 케이스 / 오전·오후 경계 / 줄 분류 / toTranscript 포맷 / 엣지 케이스)
 
 ## 화면 (index.html)
 - [x] ① 파일 업로드 → 전체 메시지 수·기간 표시
@@ -24,3 +25,12 @@
 - [x] 파서 node 검증 통과
 - [x] 발행된 아티팩트 로드 확인 (UI 정상, 콘솔 오류 없음)
 - [ ] 업로드→분석→카드→복사: 사용자가 직접 클릭 필요 (파일 선택창·첫 AI 동의는 사용자 액션, 아티팩트 iframe은 샌드박스라 자동화 불가)
+
+## 개발 가드레일 (Probity)
+- [x] `@nizos/probity` v1.10.1 전역 설치 (`npm install -g`)
+- [x] `probity.config.mjs` 작성 — 6개 정책 → 내장 규칙 5종 매핑
+- [x] `.claude/settings.json` PreToolUse 훅 추가 (레포 커밋, 수동 설치)
+- [x] 정책2·3·4·5 결정론적 검증 — 15/15 통과 (block/pass 양방향)
+- [x] 정책1(TDD) 설정 로드·범위 제한 확인 (AI 검증은 세션에서 발화)
+- [x] 충돌 방지 확인 — 전역/프로젝트에 기존 훅 없음, 플러그인 미설치(이중 실행 방지)
+- [x] `docs/probity-policy.md` 문서화

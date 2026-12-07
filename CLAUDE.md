@@ -19,7 +19,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 명령어
 
 ```bash
-node parser.test.js   # 파서 테스트 — ALL PASS 뜨면 통과, 실패 시 exit 1
+node parser.unit.test.js   # 파서 유닛 테스트 — 합성 픽스처, 비공개 CSV 불필요(어디서나 실행)
+node parser.test.js        # 파서 통합 테스트 — 실제 KakaoTalkChats.csv 필요, ALL PASS 뜨면 통과, 실패 시 exit 1
 ```
 
 - 테스트는 프로젝트 루트의 `KakaoTalkChats.csv`를 **실제로 읽어** 검증한다. 이 파일은 실명·업무 내용이 들어 있어 `.gitignore`로 제외되므로, 새로 클론한 환경에는 없다 → 테스트하려면 샘플 CSV가 먼저 있어야 한다.

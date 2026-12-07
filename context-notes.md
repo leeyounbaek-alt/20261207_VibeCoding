@@ -19,5 +19,18 @@
 ## 보안
 - Claude 답변·파일 내용은 textContent로만 렌더(HTML 삽입 금지).
 
+## 테스트 전략
+- `parser.test.js`(통합) — 실제 `KakaoTalkChats.csv`를 읽는 스모크 테스트. 비공개 데이터 의존이라 **새 클론·CI에서는 못 돈다**. 로컬 실데이터 회귀 확인용으로 유지.
+- `parser.unit.test.js`(유닛) — 합성 문자열 픽스처만 쓰는 이식 가능 테스트. 프레임워크·외부 파일 없이 어디서나 실행. "파서는 테스트로 지킨다"는 규칙이 흔한 환경에서도 작동하도록 보완. 파서 규칙을 바꾸면 이 파일로 먼저 회귀 확인.
+- 이유: 통합 테스트 하나만으로는 이식성이 없고 실데이터 특정 문자열에 취약했음. 순수 함수(attachmentTag/parseKakao/toTranscript)를 합성 입력으로 고정해 공백(오전·오후 경계, 첨부 전 케이스, 줄 분류, 포맷, 엣지)을 메움.
+
+## 개발 가드레일 결정 (Probity)
+- **왜 전역 설치**: 이 레포는 의도적으로 `package.json`이 없음. 공식 문서가 non-Node 프로젝트에 `-g`를 권장 → 레포 구조 보존. 대가로 새 클론 환경엔 Probity가 없어 1회 전역 설치 필요.
+- **왜 `.mjs` 설정**: TS 툴체인 없는 순수 JS 프로젝트라 `probity.config.mjs`(ESM)로 작성. 전역 설치여도 Probity가 설정을 자체 로딩해 `import '@nizos/probity'`가 정상 해석됨(실측 확인).
+- **정책 범위 설계**: TDD는 `parser.js`·`**/*.test.js`에만(비용·오차 최소화). 비밀값 검사는 소스/마크업에만(문서 예시·.env*.local 오탐 방지). commit 게이트는 `after:write`로 테스트 후 코드수정 시에만 재테스트 요구.
+- **충돌 방지**: 전역 `~/.claude/settings.json`에 훅 전무, 프로젝트 `.claude/` 없음 → 단일 PreToolUse 엔트리만 추가. Probity 플러그인은 미설치(수동 훅과 이중 실행 방지).
+- **검증 방식**: 결정론 규칙(2·3·4·5)은 훅 payload를 CLI에 stdin으로 넣어 전수 검증(15/15). Write payload는 top-level `cwd`(string) 필수라는 점을 어댑터 소스에서 확인하고 반영. TDD(AI 검증)는 세션 발화 영역이라 오프라인 미검증 — 로드·범위만 확인.
+- **fail-closed 주의**: 루트에 `probity.config.*`가 없으면 전부 차단됨. 끌 때는 설정 파일 삭제가 아니라 `.claude/settings.json`의 훅 엔트리를 제거.
+
 ## 진행 로그
-- (작성 예정)
+- 2026-12-07: Probity 설치·설정·검증·문서화 완료. 커밋 "agntic validation (test + Probity)".
