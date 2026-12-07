@@ -34,3 +34,13 @@
 - [x] 정책1(TDD) 설정 로드·범위 제한 확인 (AI 검증은 세션에서 발화)
 - [x] 충돌 방지 확인 — 전역/프로젝트에 기존 훅 없음, 플러그인 미설치(이중 실행 방지)
 - [x] `docs/probity-policy.md` 문서화
+
+## 에이전트 효율화 도구 (전부 구현)
+- [x] ② `run-tests.mjs` — 유닛·픽스처 항상, 통합은 CSV 있을 때만(SKIP 확인 완료)
+- [x] ② `parser.test.js` graceful skip 가드 (ENOENT 크래시 제거, 실데이터 이동 테스트로 확인)
+- [x] ③ `fixtures/sample-kakao.csv` 합성 픽스처 + `parser.fixture.test.js` — 16건 ALL PASS
+- [x] ① `dev/mock-claude.js` 목 + 분기모드 — node로 계약 검증(사용부 일치 + 분기 4종)
+- [x] ① `dev/serve.mjs` 무의존 정적 서버, `dev/preview.html` srcdoc 미러 + `dev/README.md`
+- [x] ④ `docs/publish-runbook.md` 발행 순서 고정
+- [x] ⑤ `CLAUDE.md`에 러너·발행 런북·Probity fail-closed 복구 노트 반영
+- [x] ① 라이브 브라우저 스모크 테스트 — 서버 승인 후 Playwright로 통과: 목 주입 → fixtures/sample-kakao.csv 업로드 → 파싱 12개·기간 11.3~11.30·376자 → "공지 거리 찾기" → 카드 2건(제목·근거·인용·초안, textContent) 렌더 확인. 콘솔 에러는 favicon 404뿐. (복사 버튼 클릭은 동작, OS clipboard read는 권한 프롬프트라 미확인 — 비필수)

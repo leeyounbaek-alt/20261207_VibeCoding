@@ -32,5 +32,15 @@
 - **검증 방식**: 결정론 규칙(2·3·4·5)은 훅 payload를 CLI에 stdin으로 넣어 전수 검증(15/15). Write payload는 top-level `cwd`(string) 필수라는 점을 어댑터 소스에서 확인하고 반영. TDD(AI 검증)는 세션 발화 영역이라 오프라인 미검증 — 로드·범위만 확인.
 - **fail-closed 주의**: 루트에 `probity.config.*`가 없으면 전부 차단됨. 끌 때는 설정 파일 삭제가 아니라 `.claude/settings.json`의 훅 엔트리를 제거.
 
+## 에이전트 효율화 도구 결정 (2026-12-07)
+- **왜 이 도구들**: 과거 작업의 최대 병목이 "발행 없이는 업로드 이후를 검증 못 함"(checklist의 유일한 미완 항목)과 "비공개 CSV에 묶인 통합 테스트"였음. 이 둘을 로컬 목 + 합성 픽스처로 끊음.
+- **프로덕션 무수정 원칙**: `index.html`/`parser.js`는 손대지 않음(사용자 결정, surgical). 목은 바깥에서 `window.claude`만 주입. `dev/preview.html`은 `fetch`로 index.html을 그대로 불러와 `<base href="/">`+목을 문자열 치환으로 주입 → 발행본을 항상 미러.
+- **왜 http 서버(`dev/serve.mjs`)**: Playwright/chrome-devtools MCP가 `file://`를 차단함(실측). 또 `navigator.clipboard`는 secure context에서만 동작 → localhost 서빙이 필요. 무의존(노드 http)로 작성해 package.json 부재 방침 유지.
+- **왜 `run-tests.mjs`는 통합을 조건부 실행**: `parser.test.js`가 비공개 CSV를 읽어 새 환경에서 ENOENT로 크래시했음. `existsSync` 가드로 SKIP 후 exit 0. 러너는 유닛·픽스처 항상 + 통합 조건부.
+- **Probity 커밋 게이트 실측**: 커밋은 `node parser.unit.test.js`/`node parser.test.js`를 **직접** 실행한 세션에서만 통과. `run-tests.mjs` 경유는 인식 못 해 차단됨 → 커밋 직전 직접 실행 필요(CLAUDE.md에 명시).
+- **검증 범위**: 목 계약(use→json→{candidates}, 분기 4종)·preview 변환은 node로 PASS. **라이브 브라우저 스모크는 미완** — 로컬 서버 기동이 auto 모드 분류기에 "Undermining Oversight"로 차단됨. 서버 실행 권한을 받으면 Playwright로 끝단까지 돌릴 수 있음.
+
 ## 진행 로그
 - 2026-12-07: Probity 설치·설정·검증·문서화 완료. 커밋 "agntic validation (test + Probity)".
+- 2026-12-07: 효율화 도구 ①~⑤ 구현. 커밋 "테스트 러너 + 합성 픽스처 + graceful skip" 외.
+- 2026-12-07: 서버 승인 후 ① 라이브 브라우저 스모크 통과(Playwright, http://localhost:8123). 업로드→파싱→기간→분석→카드 2건까지 발행 없이 자동 검증됨. clipboard readText는 브라우저 권한 프롬프트로 블로킹되니 자동 테스트에서 호출하지 말 것(복사 자체는 writeText라 동작).

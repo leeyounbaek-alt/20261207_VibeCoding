@@ -19,9 +19,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 명령어
 
 ```bash
-node parser.unit.test.js   # 파서 유닛 테스트 — 합성 픽스처, 비공개 CSV 불필요(어디서나 실행)
-node parser.test.js        # 파서 통합 테스트 — 실제 KakaoTalkChats.csv 필요, ALL PASS 뜨면 통과, 실패 시 exit 1
+node run-tests.mjs          # 전체 테스트 한 방 — 유닛·픽스처 항상, 통합은 CSV 있을 때만(없으면 SKIP)
+node parser.unit.test.js    # 파서 유닛 테스트 — 합성 픽스처, 비공개 CSV 불필요(어디서나 실행)
+node parser.fixture.test.js # 파서 픽스처 테스트 — fixtures/sample-kakao.csv(합성, 커밋됨)로 검증
+node parser.test.js         # 파서 통합 테스트 — 실제 KakaoTalkChats.csv 필요, 없으면 SKIP 후 exit 0
+node dev/serve.mjs          # 로컬 미리보기 서버 → http://localhost:8123/dev/preview.html (발행 없이 목으로 확인)
 ```
+
+- Probity 커밋 게이트는 `node parser.unit.test.js`(또는 `node parser.test.js`)를 **직접** 실행한 뒤에만 커밋을 허용한다(`run-tests.mjs` 경유는 인식 못 함).
+- 발행 없이 앱 배선(업로드·기간·렌더·복사·에러분기)을 로컬에서 검증하는 법은 `dev/README.md`.
 
 - 테스트는 프로젝트 루트의 `KakaoTalkChats.csv`를 **실제로 읽어** 검증한다. 이 파일은 실명·업무 내용이 들어 있어 `.gitignore`로 제외되므로, 새로 클론한 환경에는 없다 → 테스트하려면 샘플 CSV가 먼저 있어야 한다.
 - 앱 실행은 `index.html`을 로컬에서 그냥 열어도 UI는 뜨지만 **AI 분석은 안 된다**(`window.claude` 미존재). AI까지 확인하려면 claude-artifacts MCP로 발행한 뒤 발행본에서 확인해야 한다.
@@ -53,3 +59,9 @@ node parser.test.js        # 파서 통합 테스트 — 실제 KakaoTalkChats.c
 ## 발행 (Claude 아티팩트)
 
 claude-artifacts MCP 사용. `index.html`(엔트리)과 `parser.js`를 `publish_files`로 올리고, `sample` capability를 선언한다. 발행 후에는 발행본을 로드해 콘솔 오류 없이 UI가 뜨는지 확인한다. (파일 선택창·첫 AI 동의는 사용자 액션이고 아티팩트 iframe은 샌드박스라 업로드→분석 전 과정은 자동화로 끝까지 확인할 수 없다.)
+
+**정확한 발행 순서(declare_capabilities 누락 주의)는 `docs/publish-runbook.md`를 그대로 따른다.**
+
+## 개발 가드레일 (Probity)
+
+`.claude/settings.json`의 PreToolUse 훅이 모든 Bash/Write/Edit를 `@nizos/probity`로 통과시킨다. **fail-closed**라 루트에 `probity.config.*`가 없거나 깨지면 **모든 쓰기·명령이 차단**된다. 끌 때는 설정 파일을 지우지 말고 `.claude/settings.json`의 훅 엔트리를 제거한다. 정책 설계·검증 내역은 `docs/probity-policy.md`, `context-notes.md` 참고.

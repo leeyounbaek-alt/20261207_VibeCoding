@@ -5,6 +5,10 @@ var path = require('path');
 var { parseKakao, toTranscript } = require('./parser.js');
 
 var csvPath = path.join(__dirname, 'KakaoTalkChats.csv');
+if (!fs.existsSync(csvPath)) {
+  console.log('SKIP - KakaoTalkChats.csv 없음 (비공개 실데이터). 유닛/픽스처 테스트로 대체. → node parser.unit.test.js, node parser.fixture.test.js');
+  process.exit(0);
+}
 var raw = fs.readFileSync(csvPath, 'utf8');
 var result = parseKakao(raw);
 

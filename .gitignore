@@ -1,5 +1,8 @@
 # Node.js / Next.js 프로젝트 git 제외 규칙
 
+# 브라우저 자동화(Playwright MCP) 스냅샷/콘솔 로그 — 테스트 부산물
+/.playwright-mcp
+
 # 의존성
 /node_modules
 /.pnp

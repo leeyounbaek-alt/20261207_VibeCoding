@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!-- 프로덕션 index.html을 그대로 불러와 window.claude 목만 주입해 로컬에서 미리보는 래퍼 -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>공지거리 찾기 — 로컬 미리보기(목)</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  .bar { font: 13px -apple-system, "Malgun Gothic", sans-serif; background: #1f2937; color: #e5e7eb;
+         padding: 6px 12px; }
+  .bar b { color: #fbbf24; }
+  iframe { border: 0; width: 100%; height: calc(100% - 30px); display: block; }
+  .err { color: #fca5a5; padding: 12px; font: 14px sans-serif; }
+</style>
+</head>
+<body>
+<div class="bar">로컬 미리보기 · <b>AI 응답은 목(mock)</b>입니다 · 실제 분석은 발행본에서 확인</div>
+<iframe id="app" title="app"></iframe>
+<script>
+(async function () {
+  try {
+    var [html, mock] = await Promise.all([
+      fetch('/index.html').then(function (r) { return r.text(); }),
+      fetch('/dev/mock-claude.js').then(function (r) { return r.text(); })
+    ]);
+    // 1) 상대경로(parser.js 등)가 루트 기준으로 풀리도록 <base> 주입
+    // 2) parser.js 로드 직전에 목 스크립트를 인라인 주입
+    var doc = html
+      .replace('<head>', '<head>\n<base href="/">')
+      .replace('<script src="parser.js">', '<scr' + 'ipt>' + mock + '</scr' + 'ipt>\n<script src="parser.js">');
+    document.getElementById('app').srcdoc = doc;
+  } catch (e) {
+    document.body.innerHTML = '<div class="err">미리보기 로드 실패: ' + (e && e.message) +
+      '<br>먼저 <code>node dev/serve.mjs</code> 로 서버를 켜고 http://localhost:8123/dev/preview.html 로 여세요.</div>';
+  }
+})();
+</script>
+</body>
+</html>
